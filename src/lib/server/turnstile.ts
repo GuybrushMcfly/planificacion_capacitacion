@@ -14,8 +14,13 @@ export async function verificarTurnstile(token: unknown, ip: string | null): Pro
 			body: datos,
 			signal: AbortSignal.timeout(5000)
 		});
-		if (!res.ok) return false;
-		const resultado = (await res.json()) as { success?: boolean };
+		if (!res.ok) {
+			console.error('[turnstile] respuesta', res.status);
+			return false;
+		}
+		const resultado = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
+		// El motivo queda en el registro del servidor; al navegador no se le dice
+		if (!resultado.success) console.warn('[turnstile] rechazado:', resultado['error-codes']);
 		return resultado.success === true;
 	} catch (e) {
 		console.error('[turnstile]', e);

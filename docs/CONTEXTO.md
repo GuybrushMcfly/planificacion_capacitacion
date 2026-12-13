@@ -75,6 +75,7 @@ Sin instalar (al llegar su etapa): `@svar-ui/svelte-gantt`, `@svar-ui/svelte-gri
 - `.gitignore`: `.env.local` quedaba afuera de lo ignorado y podía subirse; corregido. No llegó a ningún commit.
 - Menú superior armado con las acciones de la persona, y acceso por acción.
 - (2026-12-13) Subtítulo del ingreso: "Organización y seguimiento de tareas", elegido por el dueño. El anterior nombraba las herramientas.
+- (2026-12-13) Turnstile: si Cloudflare rechaza la verificación, el motivo queda en el registro del servidor (`[turnstile] rechazado:`), como en las apps hermanas. Sin probar todavía con un rechazo real.
 
 - Modales propios en `lib/ui/` y novedades al ingresar (2026-12-13).
 
