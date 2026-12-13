@@ -72,7 +72,7 @@
 			</div>
 
 			<h1 class="brand-title">Planificación</h1>
-			<p class="brand-sub">Mapas mentales, tableros y calendarios para organizar el trabajo</p>
+			<p class="brand-sub">Organización y seguimiento de tareas</p>
 
 			<div class="brand-institutional">
 				<p>Dirección de Capacitación y Carrera del Personal</p>
@@ -99,7 +99,7 @@
 
 			<div class="mobile-login-title">
 				<h1>Planificación</h1>
-				<p>Mapas mentales, tableros y calendarios</p>
+				<p>Organización y seguimiento de tareas</p>
 			</div>
 
 			{#if sesionExpirada}

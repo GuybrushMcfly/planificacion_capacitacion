@@ -74,6 +74,7 @@ Sin instalar (al llegar su etapa): `@svar-ui/svelte-gantt`, `@svar-ui/svelte-gri
 - Ingreso con CUIL y contraseña de SICaP (`routes/login`, `routes/logout`, `hooks.server.ts`, `lib/server/`), cierre por inactividad y logo "capacitación y carrera".
 - `.gitignore`: `.env.local` quedaba afuera de lo ignorado y podía subirse; corregido. No llegó a ningún commit.
 - Menú superior armado con las acciones de la persona, y acceso por acción.
+- (2026-12-13) Subtítulo del ingreso: "Organización y seguimiento de tareas", elegido por el dueño. El anterior nombraba las herramientas.
 
 - Modales propios en `lib/ui/` y novedades al ingresar (2026-12-13).
 
