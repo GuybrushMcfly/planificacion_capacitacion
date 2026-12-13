@@ -1,12 +1,13 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
+import type { FilaMenu } from '#lib/menu.ts';
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
+		interface Locals {
+			user: { id: string } | null;
+			// Acciones de la persona en esta app
+			menu: FilaMenu[];
+		}
 	}
 }
 

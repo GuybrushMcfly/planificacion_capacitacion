@@ -1,2 +1,6 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<!-- Solo se ve si no hay una pantalla de inicio para sus acciones: si la hay, redirige -->
+<svelte:head>
+	<title>Inicio | Planificación</title>
+</svelte:head>
+
+<p class="p-8 text-slate-500">Elegí una opción del menú de arriba.</p>

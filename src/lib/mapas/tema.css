@@ -1,0 +1,92 @@
+.map-container {
+	font-family: 'Inter', 'Segoe UI', sans-serif;
+	font-size: 15px;
+}
+
+/* Ramas gruesas y con puntas redondas */
+.map-container .lines path,
+.map-container .subLines path {
+	stroke-width: 3px;
+	stroke-linecap: round;
+}
+
+.map-container .me-root .me-tpc {
+	padding: 18px 26px;
+	font-size: 17px;
+	font-weight: 700;
+	text-transform: uppercase;
+	text-align: center;
+}
+
+.map-container .me-main > .me-wrapper > .me-parent > .me-tpc {
+	border-width: 3px;
+	padding: 8px 18px;
+}
+
+.map-container .me-parent .me-tpc {
+	line-height: 1.35;
+	max-width: 17em;
+}
+
+/* Burbujas: cada caja toma un tono suave del color de su rama (--rama lo pone el editor) */
+[data-tema='burbujas'] .map-container .me-main .me-tpc {
+	border-radius: 999px;
+	background-color: color-mix(in srgb, var(--rama) 30%, #ffffff);
+	padding: 8px 18px;
+}
+
+[data-tema='burbujas'] .map-container .me-main > .me-wrapper > .me-parent > .me-tpc {
+	background-color: var(--rama);
+}
+
+.map-container .me-tpc strong {
+	font-weight: 700;
+}
+
+/* Botón de abrir y cerrar: un círculo sobre la rama; relleno cuando está cerrada */
+.map-container .me-parent .me-epd,
+.map-container .me-parent .me-epd.minus {
+	width: 13px;
+	height: 13px;
+	top: calc(50% - 6px);
+	background: #aeb4c2 !important;
+	border: 3px solid #aeb4c2;
+	border-radius: 50%;
+	opacity: 1;
+}
+
+.map-container .me-parent .me-epd.minus {
+	background: #ffffff !important;
+}
+
+.map-container .rhs .me-epd {
+	right: 8px;
+}
+
+.map-container .lhs .me-epd {
+	left: 8px;
+}
+
+.map-container .rhs > .me-wrapper > .me-parent > .me-epd {
+	right: -22px;
+}
+
+.map-container .lhs > .me-wrapper > .me-parent > .me-epd {
+	left: -22px;
+}
+
+/* Íconos, enlace y marca de nota dentro de las cajas */
+.map-container .me-tpc .icons > span,
+.map-container .me-tpc .hyper-link,
+.map-container .me-tpc .marca-nota {
+	display: inline-flex;
+	vertical-align: middle;
+	margin-left: 6px;
+}
+
+.map-container .me-tpc .icons svg,
+.map-container .me-tpc .hyper-link svg,
+.map-container .me-tpc .marca-nota svg {
+	width: 1em;
+	height: 1em;
+}
