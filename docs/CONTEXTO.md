@@ -91,6 +91,8 @@ Desde el 2026-12-13 no se usa `confirm()` ni `alert()` del navegador. Los compon
 | `DialogoSalirSinGuardar` | salir de una pantalla con cambios sin guardar                       | editor de mapas                        |
 | `NovedadesModal`         | avisos al ingresar                                                  | layout                                 |
 
+Desde el 2026-12-14, por pedido del dueño, el nombre de lo afectado va dentro de la frase y en mayúsculas (antes iba abajo, en un recuadro). Cambiado en todas las confirmaciones con nombre; no se probó en el navegador.
+
 Las confirmaciones van con `ConfirmFeedbackModal` porque el dueño lo prefirió al ver el `ConfirmDialog`, en eliminar y en salir sin guardar (2026-12-13). Desde el 2026-12-13, por pedido del dueño, todo aviso nuevo usa ese mismo aspecto (`FeedbackModal` o `ConfirmFeedbackModal`); la regla está en `CLAUDE.md`. Al cerrar o recargar la pestaña, y al cerrar sesión o crear un mapa desde el menú con cambios sin guardar, aparece el aviso propio del navegador: no se puede reemplazar.
 
 **Mapas mentales:** crear, editar, compartir y ver quién más está. Inventario en [modulos/mapas-mentales.md](modulos/mapas-mentales.md).
@@ -122,3 +124,7 @@ En [backlog.md](backlog.md).
 ## Cómo trabaja el dueño
 
 Español rioplatense, respuestas cortas y claras. Nada en Supabase sin mostrar el SQL y recibir OK. Commit y push solo si los pide. No escribir nombres ni CUIL de personas en los documentos.
+
+## Estilo (2026-12-14)
+
+Por pedido del dueño se tomó el de `cursos_campus`: encabezado azul con línea naranja, logo para fondo oscuro, nombre del usuario (`get_mis_datos_inicio`, decorativo) y "Cerrar sesión" amarillo; el azul `#3b556e` pasó a `#1f4f66`. Quedaron igual el ingreso y el color "Azul oscuro" de las cajas de los mapas. Sin probar en el navegador.

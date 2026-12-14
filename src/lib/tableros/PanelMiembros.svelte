@@ -67,7 +67,7 @@
 					type="button"
 					disabled={!elegida || ocupado}
 					onclick={agregar}
-					class="rounded-lg bg-[#3b556e] px-4 text-sm font-semibold text-white disabled:opacity-50"
+					class="rounded-lg bg-[#1f4f66] px-4 text-sm font-semibold text-white disabled:opacity-50"
 				>
 					Sumar
 				</button>
@@ -122,8 +122,8 @@
 	alConfirmar={quitar}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="Deja de ver el tablero."
-	destacados={porQuitar ? [porQuitar.nombre] : []}
+	mensaje="%s deja de ver el tablero."
+	destacado={porQuitar?.nombre}
 	textoConfirmar="QUITAR"
 	deshabilitado={ocupado}
 	focoInicial="cancelar"

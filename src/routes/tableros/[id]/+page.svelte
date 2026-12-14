@@ -189,7 +189,7 @@
 					onclick={() => (vista = id)}
 					class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-sm {vista ===
 					id
-						? 'bg-[#3b556e] font-semibold text-white'
+						? 'bg-[#1f4f66] font-semibold text-white'
 						: 'text-slate-700 hover:bg-slate-100'}"
 				>
 					<Icono class="h-4 w-4" />
@@ -225,7 +225,7 @@
 			{#if filtrando}
 				<button
 					type="button"
-					class="text-sm text-[#3b556e] underline"
+					class="text-sm text-[#1f4f66] underline"
 					onclick={() => (persona = prioridad = etiqueta = '')}
 				>
 					Quitar filtros
@@ -278,7 +278,7 @@
 				<button
 					type="button"
 					onclick={() => (columnaForm = {})}
-					class="flex items-center gap-1.5 rounded-lg bg-[#3b556e] px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white"
+					class="flex items-center gap-1.5 rounded-lg bg-[#1f4f66] px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white"
 				>
 					<Plus class="h-4 w-4" /> Nueva columna
 				</button>
@@ -382,11 +382,11 @@
 	variante="error"
 	titulo="¿Estás seguro?"
 	mensaje={!conTareas
-		? 'Vas a eliminar esta columna. No se puede deshacer.'
+		? 'Vas a eliminar la columna %s. No se puede deshacer.'
 		: otras.length
-			? 'Vas a eliminar esta columna. No se puede deshacer. Sus tareas pasan a:'
-			: 'Es la única columna y tiene tareas: creá otra para poder moverlas.'}
-	destacados={aEliminar ? [aEliminar.nombre] : []}
+			? 'Vas a eliminar la columna %s. No se puede deshacer. Sus tareas pasan a:'
+			: '%s es la única columna y tiene tareas: creá otra para poder moverlas.'}
+	destacado={aEliminar?.nombre}
 	textoConfirmar="ELIMINAR"
 	deshabilitado={ocupado || (conTareas && !destino)}
 	focoInicial="cancelar"
@@ -410,8 +410,8 @@
 	alConfirmar={archivar}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="Vas a archivar el tablero para todas las personas que participan, acá y en SICaP. No se puede deshacer desde la app."
-	destacados={[tablero.nombre]}
+	mensaje="Vas a archivar el tablero %s para todas las personas que participan, acá y en SICaP. No se puede deshacer desde la app."
+	destacado={tablero.nombre}
 	textoConfirmar={ocupado ? 'ARCHIVANDO...' : 'ARCHIVAR'}
 	deshabilitado={ocupado}
 	focoInicial="cancelar"

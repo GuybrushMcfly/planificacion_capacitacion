@@ -1,6 +1,8 @@
 <script lang="ts">
-	import { Trash2, UserPlus, Users, X } from '@lucide/svelte';
+	import { Trash2, UserPlus, Users } from '@lucide/svelte';
+	import { iniciales } from '#lib/tableros/formato.ts';
 	import ConfirmFeedbackModal from '#lib/ui/ConfirmFeedbackModal.svelte';
+	import Ventana from '#lib/ui/Ventana.svelte';
 
 	interface Props {
 		mapaId: string;
@@ -21,7 +23,7 @@
 
 	const PERMISOS = { editor: 'Puede editar', lector: 'Solo puede ver' };
 
-	let ventana: HTMLDialogElement;
+	let abierto = $state(false);
 	let miembros = $state<Miembro[]>([]);
 	let personas = $state<Persona[]>([]);
 	let elegida = $state('');
@@ -72,7 +74,7 @@
 
 	function abrir() {
 		elegida = '';
-		ventana.showModal();
+		abierto = true;
 		void actualizar();
 	}
 
@@ -106,75 +108,33 @@
 	{propio ? 'Compartir' : 'Personas'}
 </button>
 
-<dialog
-	bind:this={ventana}
-	class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl p-5 text-sm text-slate-700 shadow-xl backdrop:bg-slate-900/40"
-	aria-labelledby="titulo-compartir"
->
-	<div class="mb-4 flex items-center justify-between">
-		<h2 id="titulo-compartir" class="text-lg font-semibold text-slate-800">
-			{propio ? 'Compartir el mapa' : 'Personas con acceso'}
-		</h2>
-		<button type="button" onclick={() => ventana.close()} aria-label="Cerrar" class="p-1">
-			<X class="h-5 w-5" />
-		</button>
-	</div>
-
-	{#if propio}
-		<div class="mb-4 flex flex-wrap gap-2">
-			<select
-				bind:value={elegida}
-				aria-label="Persona"
-				class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5"
-			>
-				<option value="">Elegí una persona</option>
-				{#each disponibles as p (p.usuario_id)}
-					<option value={p.usuario_id}>{p.nombre}</option>
-				{/each}
-			</select>
-			<select
-				bind:value={permiso}
-				aria-label="Permiso"
-				class="rounded-lg border border-slate-300 bg-white px-2 py-1.5"
-			>
-				{#each Object.entries(PERMISOS) as [valor, texto] (valor)}
-					<option value={valor}>{texto}</option>
-				{/each}
-			</select>
-			<button
-				type="button"
-				onclick={agregar}
-				disabled={!elegida || ocupado}
-				class="flex items-center gap-2 rounded-lg bg-[#3b556e] px-3 py-1.5 font-semibold text-white disabled:opacity-60"
-			>
-				<UserPlus class="h-4 w-4" /> Agregar
-			</button>
-		</div>
-		{#if !ocupado && !disponibles.length}
-			<p class="mb-3 text-slate-500">
-				No hay más personas para agregar. Para que alguien aparezca, tiene que tener acceso a Mapas
-				mentales (se asigna en SICaP).
-			</p>
-		{/if}
-	{/if}
-
-	<p class="mb-2 text-red-700" role="alert">{mensaje}</p>
-
-	<ul class="flex max-h-72 flex-col divide-y divide-slate-100 overflow-y-auto">
-		{#each miembros as m (m.usuario_id)}
-			<li class="flex items-center gap-2 py-2">
-				<span class="min-w-0 flex-1 truncate" title={m.nombre}>
-					{m.nombre}{m.yo ? ' (vos)' : ''}
-				</span>
-				{#if m.rol === 'dueno'}
-					<span class="text-slate-500">Creó el mapa</span>
-				{:else if propio}
+{#if abierto}
+	<Ventana
+		titulo={propio ? 'Compartir el mapa' : 'Personas con acceso'}
+		alCerrar={() => (abierto = false)}
+		ancho="max-w-md"
+	>
+		{#if propio}
+			<div class="mb-4 space-y-2 border-b border-slate-200 pb-5">
+				<label class="block">
+					<span class="mb-1 block text-xs font-semibold text-slate-500 uppercase">
+						Sumar persona
+					</span>
 					<select
-						value={m.rol}
-						disabled={ocupado}
-						aria-label="Permiso de {m.nombre}"
-						class="rounded-lg border border-slate-300 bg-white px-2 py-1"
-						onchange={(e) => cambiar(m, e.currentTarget)}
+						bind:value={elegida}
+						class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
+					>
+						<option value="">Elegí una persona</option>
+						{#each disponibles as p (p.usuario_id)}
+							<option value={p.usuario_id}>{p.nombre}</option>
+						{/each}
+					</select>
+				</label>
+				<div class="flex gap-2">
+					<select
+						bind:value={permiso}
+						aria-label="Permiso"
+						class="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"
 					>
 						{#each Object.entries(PERMISOS) as [valor, texto] (valor)}
 							<option value={valor}>{texto}</option>
@@ -182,26 +142,73 @@
 					</select>
 					<button
 						type="button"
-						onclick={() => {
-							mensaje = '';
-							aQuitar = m;
-						}}
-						disabled={ocupado}
-						aria-label="Quitar a {m.nombre}"
-						title="Quitar"
-						class="p-1.5 text-slate-500 hover:text-red-600"
+						onclick={agregar}
+						disabled={!elegida || ocupado}
+						class="flex items-center gap-2 rounded-lg bg-[#1f4f66] px-4 text-sm font-semibold text-white disabled:opacity-50"
 					>
-						<Trash2 class="h-4 w-4" />
+						<UserPlus class="h-4 w-4" /> Agregar
 					</button>
-				{:else}
-					<span class="text-slate-500">{PERMISOS[m.rol]}</span>
+				</div>
+				{#if !ocupado && !disponibles.length}
+					<p class="text-xs text-slate-500">
+						No hay más personas para agregar. Para que alguien aparezca, tiene que tener acceso a
+						Mapas mentales (se asigna en SICaP).
+					</p>
 				{/if}
-			</li>
-		{:else}
-			<li class="py-2 text-slate-500">{ocupado ? 'Cargando...' : 'Sin datos'}</li>
-		{/each}
-	</ul>
-</dialog>
+			</div>
+		{/if}
+
+		{#if mensaje}
+			<p class="mb-2 text-sm font-medium text-red-700" role="alert">{mensaje}</p>
+		{/if}
+
+		<ul class="space-y-3">
+			{#each miembros as m (m.usuario_id)}
+				<li class="flex items-center gap-3 text-sm">
+					<span
+						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1f4f66] text-xs font-bold text-white"
+						aria-hidden="true"
+					>
+						{iniciales(m.nombre)}
+					</span>
+					<span class="min-w-0 flex-1 wrap-anywhere">{m.nombre}{m.yo ? ' (vos)' : ''}</span>
+					{#if m.rol === 'dueno'}
+						<span class="text-xs text-slate-500">Creó el mapa</span>
+					{:else if propio}
+						<select
+							value={m.rol}
+							disabled={ocupado}
+							aria-label="Permiso de {m.nombre}"
+							class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+							onchange={(e) => cambiar(m, e.currentTarget)}
+						>
+							{#each Object.entries(PERMISOS) as [valor, texto] (valor)}
+								<option value={valor}>{texto}</option>
+							{/each}
+						</select>
+						<button
+							type="button"
+							onclick={() => {
+								mensaje = '';
+								aQuitar = m;
+							}}
+							disabled={ocupado}
+							aria-label="Quitar a {m.nombre}"
+							title="Quitar"
+							class="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+						>
+							<Trash2 class="h-4 w-4" />
+						</button>
+					{:else}
+						<span class="text-xs text-slate-500">{PERMISOS[m.rol]}</span>
+					{/if}
+				</li>
+			{:else}
+				<li class="text-sm text-slate-500">{ocupado ? 'Cargando...' : 'Sin datos'}</li>
+			{/each}
+		</ul>
+	</Ventana>
+{/if}
 
 <ConfirmFeedbackModal
 	abierto={aQuitar !== null}
@@ -209,8 +216,8 @@
 	alConfirmar={quitar}
 	variante="error"
 	titulo="Quitar acceso"
-	mensaje="Deja de ver este mapa. Se la puede volver a agregar."
-	destacados={aQuitar ? [aQuitar.nombre] : []}
+	mensaje="%s deja de ver este mapa. Se la puede volver a agregar."
+	destacado={aQuitar?.nombre}
 	error={mensaje}
 	textoConfirmar={ocupado ? 'QUITANDO...' : 'QUITAR ACCESO'}
 	deshabilitado={ocupado}

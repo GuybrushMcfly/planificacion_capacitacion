@@ -166,7 +166,7 @@
 						type="button"
 						disabled={llena}
 						onclick={() => alNuevaTarea(columna.id)}
-						class="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-white/70 py-2 text-xs font-medium text-slate-500 hover:border-[#3b556e] hover:text-[#3b556e] disabled:cursor-not-allowed disabled:opacity-50"
+						class="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-white/70 py-2 text-xs font-medium text-slate-500 hover:border-[#1f4f66] hover:text-[#1f4f66] disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						<Plus class="h-3.5 w-3.5" />
 						{llena ? 'Columna completa' : 'Agregar tarea'}

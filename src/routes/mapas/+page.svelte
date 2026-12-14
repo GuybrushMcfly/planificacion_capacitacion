@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { FlaskConical, Plus, Search, Trash2 } from '@lucide/svelte';
+	import { Plus, Search, Trash2 } from '@lucide/svelte';
 	import { TEMAS, type ClaveTema } from '#lib/mapas/tema.ts';
 	import ConfirmFeedbackModal from '#lib/ui/ConfirmFeedbackModal.svelte';
 	import type { PageProps } from './$types';
@@ -88,9 +88,9 @@
 				<li>
 					<a
 						href={resolve('/mapas/nuevo')}
-						class="flex h-full min-h-52 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white text-sm font-semibold text-[#3b556e] hover:border-[#3b556e]"
+						class="flex h-full min-h-52 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white text-sm font-semibold text-[#1f4f66] hover:border-[#1f4f66]"
 					>
-						<span class="rounded-full bg-[#3b556e] p-3 text-white"><Plus class="h-6 w-6" /></span>
+						<span class="rounded-full bg-[#1f4f66] p-3 text-white"><Plus class="h-6 w-6" /></span>
 						Nuevo mapa
 					</a>
 				</li>
@@ -167,13 +167,6 @@
 				{data.mapas.length ? 'Ningún mapa coincide con la búsqueda.' : 'Todavía no tenés mapas.'}
 			</p>
 		{/if}
-
-		<a
-			class="mt-8 inline-flex items-center gap-2 text-sm text-[#3b556e] underline"
-			href={resolve('/mapas/prueba')}
-		>
-			<FlaskConical class="h-4 w-4" /> Mapa de prueba (se guarda en este navegador)
-		</a>
 	</main>
 </div>
 
@@ -204,8 +197,8 @@
 	alConfirmar={() => formEliminar.requestSubmit()}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="Estás por eliminar este mapa, para vos y para todas las personas con las que lo compartiste. No se puede deshacer."
-	destacados={aEliminar ? [aEliminar.titulo] : []}
+	mensaje="Estás por eliminar este mapa %s, para vos y para todas las personas con las que lo compartiste. No se puede deshacer."
+	destacado={aEliminar?.titulo}
 	error={fallo}
 	textoConfirmar={eliminando ? 'ELIMINANDO...' : 'ELIMINAR'}
 	deshabilitado={eliminando}

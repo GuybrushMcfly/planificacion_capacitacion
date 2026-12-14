@@ -82,7 +82,7 @@
 				<button
 					type="submit"
 					disabled={ocupado || !nombre.trim()}
-					class="w-full rounded-lg bg-[#3b556e] py-2 text-sm font-semibold text-white disabled:opacity-50"
+					class="w-full rounded-lg bg-[#1f4f66] py-2 text-sm font-semibold text-white disabled:opacity-50"
 				>
 					Crear etiqueta
 				</button>
@@ -97,8 +97,8 @@
 	alConfirmar={eliminar}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="La etiqueta se quita de todas las tareas del tablero. No se puede deshacer."
-	destacados={porEliminar ? [porEliminar.nombre] : []}
+	mensaje="La etiqueta %s se quita de todas las tareas del tablero. No se puede deshacer."
+	destacado={porEliminar?.nombre}
 	textoConfirmar="ELIMINAR"
 	deshabilitado={ocupado}
 	focoInicial="cancelar"

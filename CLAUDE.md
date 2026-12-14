@@ -2,6 +2,15 @@
 
 App de planificación (mapas mentales, tareas, calendario y más) para el equipo de capacitación. Es una app aparte de SICaP que usa **la misma base de Supabase**. Qué se quiere construir: [docs/INTENCION.md](docs/INTENCION.md). Leerlo antes de diseñar o programar. Estado actual, base de datos y cómo nombrar tablas y funciones: [docs/CONTEXTO.md](docs/CONTEXTO.md).
 
+## Repo maestro: sicap-next
+
+Esta app usa la misma base Supabase que SICaP. `sicap-next` (carpeta hermana `../sicap-next`) es el **repo maestro**: ante cualquier duda sobre la base, el login, la sesión, los permisos, Turnstile o la seguridad, revisar ahí **antes** de responder o cambiar algo.
+
+- `../sicap-next/CLAUDE.md`: reglas generales, login y sesión.
+- `../sicap-next/.claude/raw/seguridad.md`: modelo de seguridad, hallazgos abiertos y el CAPTCHA pendiente de Supabase Auth (sección 9).
+- **Plan futuro, CAPTCHA en Supabase Auth (sin activar):** esta app va a tener que mandar el código de Turnstile a Supabase (`signInWithPassword` con `options: { captchaToken }`), resolver la doble verificación y pasar al widget único. Si se activa sin eso, nadie puede ingresar. Plan completo en la sección 9 de `seguridad.md`.
+- La documentación son pistas: lo de la base se confirma en Supabase, y no se modifica nada ahí sin autorización.
+
 ## Regla máxima: no modificar Supabase sin pedirlo
 
 La base es la de producción de SICaP y la comparten varias apps.
@@ -103,7 +112,9 @@ Nunca `confirm()` ni `alert()` del navegador. Usar los de `src/lib/ui/`.
 **Todo aviso o confirmación usa el mismo modal** (encabezado de color con ícono grande en un círculo, texto centrado): `FeedbackModal` si es un aviso con un solo botón, `ConfirmFeedbackModal` si hay que elegir. Lo pidió el dueño (2026-12-13). La excepción son las novedades al ingresar (`NovedadesModal`).
 
 - Toda confirmación (eliminar, quitar acceso, descartar cambios): `ConfirmFeedbackModal`. Si se pierde algo, en rojo (`variante="error"`) y con `focoInicial="cancelar"`; el mensaje dice qué se pierde.
+- El nombre de lo afectado va **dentro de la frase**, no en un recuadro aparte: en `ConfirmFeedbackModal` se escribe `%s` en `mensaje` y se pasa `destacado`. Se ve en mayúsculas, en negrita y rojo (solo a la vista: el dato no cambia). Lo pidió el dueño (2026-12-14).
 - `ConfirmDialog` (copia del de SICaP) no se usa: el dueño prefiere el anterior. No sumarlo sin preguntarle.
+- Formularios y paneles (no avisos): `Ventana`, con encabezado azul `#1f4f66`, el color principal de la app junto con los grises `slate` (2026-12-14).
 - Salir con cambios sin guardar: `DialogoSalirSinGuardar`.
 - Resultado de una acción (éxito, error, información, advertencia): `FeedbackModal`.
 
@@ -114,5 +125,6 @@ La única excepción es el aviso al cerrar o recargar la pestaña, que lo pone e
 - Textos en español rioplatense (vos). Sin emojis. Íconos de Lucide.
 - Fechas en hora de Argentina. No usar `new Date('AAAA-MM-DD')` (resta un día).
 - Fuente Inter.
+- Paleta y encabezado: los de `cursos_campus` (su `CLAUDE.md`, secciones 10 y 12), pedido del dueño (2026-12-14). Azul `#1f4f66` (encabezado, modales `Ventana`, botones principales), oscuro `#173d50`, línea naranja `#f3722c` bajo el encabezado, amarillo `#f9c74f` (ícono de usuario y "Cerrar sesión", con letra `#173d50`). Sin letra blanca sobre naranja ni amarillo.
 - Las pantallas usan todo el ancho (sin `max-w-*` en `main`) y se adaptan al tamaño de la ventana (pedido del dueño para Tableros, 2026-12-13). "Mis mapas" todavía tiene ancho máximo.
 - Commit y push solo cuando se pide.

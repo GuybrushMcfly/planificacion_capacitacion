@@ -27,13 +27,13 @@
 		: 'rounded-2xl'}"
 >
 	<div class="flex max-h-[92dvh] flex-col bg-white {lateral ? 'h-full max-h-full' : ''}">
-		<div class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+		<div class="flex items-center justify-between gap-3 bg-[#1f4f66] px-6 py-4 text-white">
 			<h2 {id} class="font-semibold">{titulo}</h2>
 			<button
 				type="button"
 				onclick={alCerrar}
 				aria-label="Cerrar"
-				class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+				class="rounded-lg p-1 text-white/70 hover:bg-white/15 hover:text-white"
 			>
 				<X class="h-5 w-5" />
 			</button>

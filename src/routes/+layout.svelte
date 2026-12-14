@@ -19,7 +19,7 @@
 	<Inactividad />
 	<NovedadesModal novedades={data.novedades} />
 	<div class="flex h-screen flex-col">
-		<MenuSuperior menu={data.menu} />
+		<MenuSuperior menu={data.menu} usuario={data.usuario} />
 		<div class="min-h-0 flex-1 overflow-auto">
 			{@render children()}
 		</div>

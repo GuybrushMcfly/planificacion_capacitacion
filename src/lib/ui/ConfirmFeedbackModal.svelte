@@ -15,8 +15,8 @@
 		textoCancelar?: string;
 		textoConfirmar?: string;
 		deshabilitado?: boolean;
-		// Valores con problema, remarcados aparte para que no se pierdan en el texto
-		destacados?: string[];
+		// Nombre de lo afectado: va remarcado dentro del mensaje, donde diga %s
+		destacado?: string;
 		// Se muestra dentro del modal: si no, parece que el botón no hace nada
 		error?: string;
 		// "cancelar" cuando confirmar por reflejo (Enter) es riesgoso
@@ -35,30 +35,25 @@
 		textoCancelar = 'CANCELAR',
 		textoConfirmar = 'CONTINUAR',
 		deshabilitado = false,
-		destacados = [],
+		destacado = '',
 		error,
 		focoInicial = 'confirmar',
 		children
 	}: Props = $props();
 
 	const id = $props.id();
+	// Se parte el mensaje y no el resultado: el nombre puede traer cualquier texto
+	const partes = $derived(mensaje.split('%s'));
 </script>
 
 <Dialogo {abierto} etiqueta={id} class="w-[min(28rem,calc(100vw-2rem))] rounded-2xl">
 	<EncabezadoAviso {id} {titulo} {variante} />
 	<div class="bg-white px-8 py-8 text-center">
-		<p class="mb-4">{mensaje}</p>
-		{#if destacados.length}
-			<div class="mb-6 flex flex-wrap justify-center gap-2">
-				{#each destacados as valor (valor)}
-					<span
-						class="rounded-md border-2 border-red-500 bg-red-50 px-3 py-1 text-lg font-bold text-red-700"
-					>
-						{valor}
-					</span>
-				{/each}
-			</div>
-		{/if}
+		<p class="mb-6 wrap-anywhere">
+			{partes[0]}{#if partes.length > 1}<strong class="font-bold text-red-700 uppercase">
+					{destacado}
+				</strong>{partes[1]}{/if}
+		</p>
 		{@render children?.()}
 		{#if error}
 			<p role="alert" class="mb-4 text-sm font-medium text-red-700">{error}</p>

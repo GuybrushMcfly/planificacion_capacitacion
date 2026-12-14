@@ -25,7 +25,17 @@
 
 .map-container .me-parent .me-tpc {
 	line-height: 1.35;
-	max-width: 17em;
+	/* Ancho para que un título común entre en un renglón: al partirse solo, la caja queda con este
+	   ancho y la rama se ve despegada del texto. Para dos renglones, Shift + Enter */
+	max-width: 32em;
+	/* Con más de un renglón la caja queda ancha y el texto se veía corrido a la izquierda */
+	text-align: center;
+}
+
+/* Las cajas de los niveles de adentro no tienen borde: si se les pone uno, necesitan aire */
+.map-container .me-main .me-children .me-tpc[style*='border:'] {
+	padding: 5px 12px;
+	border-radius: 10px;
 }
 
 /* Burbujas: cada caja toma un tono suave del color de su rama (--rama lo pone el editor) */

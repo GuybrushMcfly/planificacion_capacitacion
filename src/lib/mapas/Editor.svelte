@@ -13,6 +13,8 @@
 		ListTree,
 		Network,
 		Palette,
+		PanelRight,
+		Presentation,
 		Save,
 		StickyNote
 	} from '@lucide/svelte';
@@ -23,7 +25,9 @@
 	import { ICONOS } from './iconos.ts';
 	import DialogoSalirSinGuardar from '#lib/ui/DialogoSalirSinGuardar.svelte';
 	import PanelCaja from './PanelCaja.svelte';
+	import { decorar, pintar } from './decorar.ts';
 	import { negrita } from './markdown.ts';
+	import Presentacion from './Presentacion.svelte';
 	import { TEMAS, claveTema, type ClaveTema } from './tema.ts';
 
 	interface Props {
@@ -54,12 +58,16 @@
 	}: Props = $props();
 
 	let lienzo: HTMLDivElement;
-	let plantillas: HTMLDivElement;
+	let plantillas = $state<HTMLDivElement>();
 	let cajaEsquema = $state<HTMLDivElement>();
 	let esquema: Outliner | undefined;
 	let enEsquema = $state(false);
 	// Copia de la caja elegida: los objetos de la librería no avisan cuando cambian
 	let elegida = $state.raw<Nodo | null>(null);
+	// No se abre solo al elegir una caja: la tapaba y el doble clic caía en el panel
+	let conPanel = $state(false);
+	// Copia del mapa que se está presentando
+	let presentando = $state.raw<MindElixirData | null>(null);
 	// El nombre del mapa sigue al texto del centro hasta que se le pone uno distinto
 	let centro = $state(untrack(() => tituloDe((datos as { nodeData: Nodo }).nodeData)));
 	let nombrePropio = $state(untrack(() => (tituloInicial === centro ? '' : tituloInicial)));
@@ -69,61 +77,35 @@
 	let mensaje = $state('');
 	let tema = $state(untrack(() => claveTema(temaInicial)));
 
-	// La librería dibuja los íconos como texto, el enlace con un emoji y no muestra las notas.
-	// Devuelve si cambió algo, porque entonces las cajas tienen otro tamaño.
-	function decorar(): boolean {
-		let cambio = false;
-		const poner = (donde: HTMLElement, clave: string) => {
-			const dibujo = plantillas.querySelector(`[data-plantilla="${CSS.escape(clave)}"] svg`);
-			if (!dibujo) return;
-			donde.dataset.icono = clave;
-			donde.replaceChildren(dibujo.cloneNode(true));
-			cambio = true;
-		};
-
-		for (const span of lienzo.querySelectorAll<HTMLElement>(
-			'.me-tpc .icons > span:not([data-icono])'
-		)) {
-			const clave = span.textContent ?? '';
-			if (!Object.hasOwn(ICONOS, clave)) continue;
-			span.title = ICONOS[clave as keyof typeof ICONOS].nombre;
-			poner(span, clave);
+	// La librería colorea cada rama según su posición y, al agregar otra, cambian todas. Se le deja a
+	// cada una el color con el que apareció; a una nueva le toca el menos usado.
+	function fijarColores(): boolean {
+		// En el orden de dibujo: así lo ya guardado sin color se sigue viendo igual
+		const ramas = [
+			...lienzo.querySelectorAll<HTMLElement & { nodeObj: NodeObj }>(
+				'.me-main > .me-wrapper > .me-parent > .me-tpc'
+			)
+		].map((caja) => caja.nodeObj);
+		const paleta = mapa?.theme.palette ?? [];
+		const usos = paleta.map((color) => ramas.filter((r) => r.branchColor === color).length);
+		const sinColor = ramas.filter((r) => !r.branchColor);
+		for (const rama of sinColor) {
+			const i = usos.indexOf(Math.min(...usos));
+			rama.branchColor = paleta[i];
+			usos[i] += 1;
 		}
-		for (const a of lienzo.querySelectorAll<HTMLAnchorElement>('a.hyper-link:not([data-icono])')) {
-			if (!/^https?:/i.test(a.href)) a.removeAttribute('href');
-			a.rel = 'noopener noreferrer';
-			a.title = a.href;
-			poner(a, 'enlace');
-		}
-		for (const caja of lienzo.querySelectorAll<HTMLElement & { nodeObj?: NodeObj }>('.me-tpc')) {
-			const marca = caja.querySelector(':scope > .marca-nota');
-			if (caja.nodeObj?.note && !marca) {
-				const nueva = document.createElement('span');
-				nueva.className = 'marca-nota';
-				nueva.title = 'Tiene una nota';
-				caja.insertBefore(nueva, caja.querySelector(':scope > .tags'));
-				poner(nueva, 'nota');
-			} else if (!caja.nodeObj?.note && marca) {
-				marca.remove();
-				cambio = true;
-			}
-		}
-		return cambio;
-	}
-
-	// Pone en cada rama principal su color, para que el estilo pueda usarlo
-	function pintar() {
-		for (const caja of lienzo.querySelectorAll<HTMLElement>(
-			'.me-main > .me-wrapper > .me-parent > .me-tpc'
-		)) {
-			caja.closest<HTMLElement>('.me-wrapper')?.style.setProperty('--rama', caja.style.borderColor);
-		}
+		return sinColor.length > 0 && paleta.length > 0;
 	}
 
 	function alDibujar() {
-		pintar();
+		// Al redibujar vuelve a pasar por acá, ya sin colores para poner
+		if (fijarColores()) {
+			mapa?.linkDiv();
+			return;
+		}
+		pintar(lienzo);
 		// Redibuja las ramas; en la segunda pasada ya no queda nada para cambiar
-		if (decorar()) mapa?.linkDiv();
+		if (plantillas && decorar(lienzo, plantillas)) mapa?.linkDiv();
 	}
 
 	function leerSeleccion() {
@@ -140,7 +122,9 @@
 			icons: [...(n.icons ?? [])],
 			tags: [...(n.tags ?? [])],
 			note: n.note,
-			hyperLink: n.hyperLink
+			hyperLink: n.hyperLink,
+			// Solo las ramas que salen del centro tienen color propio
+			branchColor: n.parent && !n.parent.parent ? n.branchColor : undefined
 		};
 	}
 
@@ -165,12 +149,28 @@
 		if (document.activeElement?.closest('[data-panel]')) confirmarCampo();
 	}
 
+	// La librería solo cuenta dos clics a menos de 300 ms; el navegador respeta la velocidad
+	// configurada en el sistema
+	function editarCaja(e: MouseEvent) {
+		if (soloLectura || !mapa || !(e.target instanceof Element)) return;
+		const caja = e.target.closest('.me-tpc');
+		// Con un doble clic rápido la librería ya abrió el campo
+		if (!caja || lienzo.querySelector('#input-box')) return;
+		void mapa.beginEdit(caja as Parameters<typeof mapa.beginEdit>[0]);
+	}
+
 	function cambiarNombre(campo: HTMLInputElement) {
 		const escrito = campo.value.trim();
 		nombrePropio = escrito === centro ? '' : escrito;
 		campo.value = nombrePropio || centro;
 		pendiente = true;
 		mensaje = '';
+	}
+
+	function presentar() {
+		if (!mapa) return;
+		confirmarCampo();
+		presentando = mapa.getData();
 	}
 
 	function abrirTodo(abrir: boolean) {
@@ -225,8 +225,14 @@
 		const elegido = TEMAS[tema].tema;
 		mapa.generateMainBranch = elegido.generateMainBranch;
 		mapa.generateSubBranch = elegido.generateSubBranch;
+		// Cada rama pasa al color que ocupa el mismo lugar en el tema nuevo
+		const antes = mapa.theme.palette;
+		for (const rama of mapa.nodeData.children ?? []) {
+			const lugar = antes.indexOf(rama.branchColor ?? '');
+			if (lugar >= 0) rama.branchColor = elegido.palette[lugar];
+		}
 		mapa.changeTheme(elegido);
-		pintar();
+		pintar(lienzo);
 		mapa.linkDiv();
 		pendiente = true;
 		mensaje = '';
@@ -349,6 +355,7 @@
 			</button>
 		{/snippet}
 		{@render acciones?.()}
+		{@render accion('Presentar', Presentation, presentar)}
 		{@render accion('Abrir todo', ChevronsUpDown, () => abrirTodo(true))}
 		{@render accion('Cerrar todo', ChevronsDownUp, () => abrirTodo(false))}
 		{@render accion(
@@ -356,6 +363,20 @@
 			enEsquema ? Network : ListTree,
 			() => void alternarEsquema()
 		)}
+		{#if !enEsquema}
+			<button
+				type="button"
+				onclick={() => {
+					confirmarCampo();
+					conPanel = !conPanel;
+				}}
+				aria-pressed={conPanel}
+				class="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 aria-pressed:border-[#1f4f66] aria-pressed:bg-[#1f4f66] aria-pressed:text-white"
+			>
+				<PanelRight class="h-4 w-4" />
+				{soloLectura ? 'Detalle' : 'Formato'}
+			</button>
+		{/if}
 		{#if !soloLectura}
 			<label class="flex items-center gap-2 text-sm text-slate-600">
 				<Palette class="h-4 w-4" /> Tema
@@ -373,7 +394,7 @@
 				type="button"
 				onclick={guardar}
 				disabled={guardando}
-				class="flex items-center gap-2 rounded-lg bg-[#3b556e] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+				class="flex items-center gap-2 rounded-lg bg-[#1f4f66] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
 			>
 				<Save class="h-4 w-4" />
 				{guardando ? 'Guardando...' : 'Guardar'}
@@ -382,17 +403,41 @@
 	</header>
 	<div class="relative min-h-0 flex-1" data-tema={tema}>
 		<!-- Al tocar el mapa se sale primero del campo del panel, para no perder lo escrito -->
-		<div bind:this={lienzo} class="h-full" onpointerdowncapture={confirmarPanel}></div>
+		<!-- svelte-ignore a11y_no_static_element_interactions (con teclado se edita con F2) -->
+		<div
+			bind:this={lienzo}
+			class="h-full"
+			onpointerdowncapture={confirmarPanel}
+			ondblclick={editarCaja}
+		></div>
 		<!-- El esquema tapa el mapa sin ocultarlo: la librería necesita medir las cajas -->
 		{#if enEsquema}
 			<div bind:this={cajaEsquema} class="absolute inset-0 z-20 overflow-auto bg-white pl-10"></div>
-		{:else if elegida}
-			{#key elegida.id}
-				<PanelCaja caja={elegida} {soloLectura} alCambiar={cambiarCaja} />
-			{/key}
+		{:else if conPanel}
+			{#if elegida}
+				{#key elegida.id}
+					<PanelCaja
+						caja={elegida}
+						{soloLectura}
+						ramas={TEMAS[tema].tema.palette}
+						centro={TEMAS[tema].tema.cssVar['--root-bgcolor']}
+						alCambiar={cambiarCaja}
+					/>
+				{/key}
+			{:else}
+				<p
+					class="absolute top-3 right-3 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500 shadow-lg"
+				>
+					Elegí una caja del mapa.
+				</p>
+			{/if}
 		{/if}
 	</div>
 </div>
+
+{#if presentando && plantillas}
+	<Presentacion datos={presentando} {tema} {plantillas} alCerrar={() => (presentando = null)} />
+{/if}
 
 <DialogoSalirSinGuardar
 	abierto={salida !== null}

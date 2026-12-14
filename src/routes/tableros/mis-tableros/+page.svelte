@@ -64,7 +64,7 @@
 
 {#snippet tablero(id: string, nombre: string)}
 	{#if data.puedeAbrir}
-		<a class="text-[#3b556e] hover:underline" href={resolve('/tableros/[id]', { id })}>{nombre}</a>
+		<a class="text-[#1f4f66] hover:underline" href={resolve('/tableros/[id]', { id })}>{nombre}</a>
 	{:else}
 		{nombre}
 	{/if}

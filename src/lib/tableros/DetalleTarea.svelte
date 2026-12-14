@@ -253,7 +253,7 @@
 									(tocado.asignados = elegida
 										? campos.asignados.filter((a) => a !== persona.usuario_id)
 										: [...campos.asignados, persona.usuario_id])}
-								class="rounded-full border border-slate-300 px-3 py-1 text-xs aria-pressed:border-[#3b556e] aria-pressed:bg-[#3b556e] aria-pressed:text-white"
+								class="rounded-full border border-slate-300 px-3 py-1 text-xs aria-pressed:border-[#1f4f66] aria-pressed:bg-[#1f4f66] aria-pressed:text-white"
 							>
 								{persona.nombre}
 							</button>
@@ -428,7 +428,7 @@
 				type="button"
 				disabled={ocupado || !campos.titulo.trim()}
 				onclick={guardar}
-				class="rounded-lg bg-[#3b556e] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+				class="rounded-lg bg-[#1f4f66] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
 			>
 				{ocupado ? 'Guardando...' : tarjeta ? 'Guardar' : 'Crear tarea'}
 			</button>
@@ -442,8 +442,8 @@
 	alConfirmar={archivar}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="Vas a archivar esta tarea para todo el tablero. No se puede recuperar desde la app."
-	destacados={tarjeta ? [tarjeta.titulo] : []}
+	mensaje="Vas a archivar la tarea %s para todo el tablero. No se puede recuperar desde la app."
+	destacado={tarjeta?.titulo}
 	textoConfirmar="ARCHIVAR"
 	deshabilitado={ocupado}
 	focoInicial="cancelar"
@@ -455,8 +455,8 @@
 	alConfirmar={borrarItem}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="Vas a eliminar este ítem del checklist. No se puede deshacer."
-	destacados={porBorrar ? [porBorrar.texto] : []}
+	mensaje="Vas a eliminar el ítem %s del checklist. No se puede deshacer."
+	destacado={porBorrar?.texto}
 	textoConfirmar="ELIMINAR"
 	deshabilitado={ocupado}
 	focoInicial="cancelar"

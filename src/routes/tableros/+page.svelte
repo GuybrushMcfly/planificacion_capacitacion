@@ -91,9 +91,9 @@
 				<button
 					type="button"
 					onclick={() => (creando = true)}
-					class="flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white text-sm font-semibold text-[#3b556e] hover:border-[#3b556e]"
+					class="flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white text-sm font-semibold text-[#1f4f66] hover:border-[#1f4f66]"
 				>
-					<span class="rounded-full bg-[#3b556e] p-3 text-white"><Plus class="h-6 w-6" /></span>
+					<span class="rounded-full bg-[#1f4f66] p-3 text-white"><Plus class="h-6 w-6" /></span>
 					Nuevo tablero
 				</button>
 			</li>
@@ -187,8 +187,8 @@
 	alConfirmar={() => aArchivar && archivar(aArchivar.id)}
 	variante="error"
 	titulo="¿Estás seguro?"
-	mensaje="Vas a archivar el tablero para todas las personas que participan, acá y en SICaP. No se puede deshacer desde la app."
-	destacados={aArchivar ? [aArchivar.nombre] : []}
+	mensaje="Vas a archivar el tablero %s para todas las personas que participan, acá y en SICaP. No se puede deshacer desde la app."
+	destacado={aArchivar?.nombre}
 	textoConfirmar={ocupado ? 'ARCHIVANDO...' : 'ARCHIVAR'}
 	deshabilitado={ocupado}
 	focoInicial="cancelar"

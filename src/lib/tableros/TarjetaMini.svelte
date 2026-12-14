@@ -21,7 +21,7 @@
 <button
 	type="button"
 	onclick={() => alAbrir(tarjeta)}
-	class="w-full rounded-lg border bg-white p-3 text-left shadow-sm hover:border-[#3b556e] {completada
+	class="w-full rounded-lg border bg-white p-3 text-left shadow-sm hover:border-[#1f4f66] {completada
 		? 'border-green-300'
 		: 'border-slate-200'} {lista ? 'flex flex-wrap items-center gap-x-4 gap-y-1' : 'block'}"
 >
@@ -87,7 +87,7 @@
 				{#each asignados as persona (persona.usuario_id)}
 					<span
 						title={persona.nombre}
-						class="flex h-6 w-6 items-center justify-center rounded-full bg-[#3b556e] text-[10px] font-bold text-white"
+						class="flex h-6 w-6 items-center justify-center rounded-full bg-[#1f4f66] text-[10px] font-bold text-white"
 					>
 						{iniciales(persona.nombre)}
 					</span>

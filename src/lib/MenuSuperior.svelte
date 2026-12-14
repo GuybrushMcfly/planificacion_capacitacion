@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { ChevronDown, LogOut } from '@lucide/svelte';
+	import { ChevronDown, User } from '@lucide/svelte';
 	import { agrupar, destinoDe, type FilaMenu } from '#lib/menu.ts';
 
-	let { menu }: { menu: FilaMenu[] } = $props();
+	let { menu, usuario }: { menu: FilaMenu[]; usuario: string } = $props();
 
 	const menus = $derived(agrupar(menu));
 	// Módulo desplegado
@@ -39,12 +39,20 @@
 
 <header
 	bind:this={barra}
-	class="relative z-50 flex shrink-0 items-center gap-4 border-b border-slate-200 bg-white px-4 py-1.5"
+	class="relative z-50 flex min-h-17 shrink-0 items-center gap-3 border-b-[3px] border-[#f3722c] bg-[#1f4f66] px-4 text-white"
 >
-	<a href={resolve('/')} class="shrink-0">
-		<img class="h-8" src="/images/logo-capacitacion-y-carrera.svg" alt="Inicio" />
+	<a href={resolve('/')} class="flex shrink-0 items-center gap-2.5">
+		<img class="h-11" src="/images/logo-capacitacion-sin-texto-oscuro.svg" alt="Inicio" />
+		<span
+			class="hidden text-[10px] leading-tight font-semibold tracking-[0.06em] uppercase xl:block"
+		>
+			Dirección de Capacitación<br />y Carrera del Personal
+		</span>
 	</a>
-	<nav aria-label="Menú principal" class="flex flex-1 flex-wrap items-center gap-1">
+	<nav
+		aria-label="Menú principal"
+		class="flex flex-1 flex-wrap items-center gap-1 border-l border-white/20 pl-3"
+	>
 		{#each menus as { modulo, acciones } (modulo)}
 			<div class="relative">
 				<button
@@ -52,14 +60,14 @@
 					aria-expanded={abierto === modulo}
 					onclick={() => (abierto = abierto === modulo ? null : modulo)}
 					onpointerenter={() => abierto && (abierto = modulo)}
-					class="flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 aria-expanded:bg-slate-100"
+					class="flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium hover:bg-white/15 aria-expanded:bg-white/15"
 				>
 					{modulo}
 					<ChevronDown class="h-3.5 w-3.5" />
 				</button>
 				{#if abierto === modulo}
 					<ul
-						class="absolute top-full left-0 mt-1 min-w-52 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+						class="absolute top-full left-0 mt-1 min-w-52 rounded-lg border border-slate-200 bg-white py-1 text-slate-700 shadow-lg"
 					>
 						{#each acciones as fila (fila.accion_id)}
 							{@const destino = destinoDe(fila)}
@@ -80,14 +88,18 @@
 			</div>
 		{/each}
 	</nav>
+	{#if usuario}
+		<span class="hidden items-center gap-1.5 text-xs font-medium whitespace-nowrap md:inline-flex">
+			<User class="h-4 w-4 shrink-0 text-[#f9c74f]" />
+			{usuario}
+		</span>
+	{/if}
 	<form method="POST" action="/logout" class="shrink-0">
 		<button
 			type="submit"
-			aria-label="Cerrar sesión"
-			title="Cerrar sesión"
-			class="flex items-center gap-2 text-sm text-slate-600"
+			class="cursor-pointer rounded-full bg-[#f9c74f] px-4 py-2 text-[0.78rem] font-bold whitespace-nowrap text-[#173d50] shadow-[0_4px_14px_rgba(249,199,79,0.35)] transition hover:-translate-y-px hover:bg-[#f8bb2a]"
 		>
-			<LogOut class="h-4 w-4" /> <span class="hidden sm:inline">Cerrar sesión</span>
+			Cerrar sesión
 		</button>
 	</form>
 </header>

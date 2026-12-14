@@ -6,29 +6,47 @@
 	interface Props {
 		caja: Nodo;
 		soloLectura: boolean;
+		// Los del tema del mapa: uno por rama y el del centro
+		ramas: string[];
+		centro: string;
 		alCambiar: (id: string, cambios: Partial<Nodo>) => void;
 	}
 
-	let { caja, soloLectura, alCambiar }: Props = $props();
+	let { caja, soloLectura, ramas, centro, alCambiar }: Props = $props();
 
-	const COLORES = [
+	// Aclara u oscurece un color "#rrggbb" mezclándolo con blanco (255) o negro (0)
+	const mezclar = (color: string, con: 0 | 255, cuanto: number) =>
+		'#' +
+		[1, 3, 5]
+			.map((i) => {
+				const canal = parseInt(color.slice(i, i + 2), 16);
+				return Math.round(canal + (con - canal) * cuanto)
+					.toString(16)
+					.padStart(2, '0');
+			})
+			.join('');
+
+	const delTema = $derived([
+		...ramas.map((valor, i) => ({ nombre: `Color ${i + 1} del tema`, valor })),
+		{ nombre: 'Color del centro', valor: centro }
+	]);
+	// Para texto se oscurecen y para fondo se aclaran, así se sigue leyendo
+	const colores = $derived([
 		{ nombre: 'Negro', valor: '#1f2937' },
 		{ nombre: 'Blanco', valor: '#ffffff' },
-		{ nombre: 'Rojo', valor: '#c0392b' },
-		{ nombre: 'Naranja', valor: '#e67e22' },
-		{ nombre: 'Verde', valor: '#1e8449' },
-		{ nombre: 'Azul', valor: '#1f4e79' },
-		{ nombre: 'Violeta', valor: '#6c4bc4' }
-	];
-	const FONDOS = [
-		{ nombre: 'Amarillo', valor: '#fff3b0' },
-		{ nombre: 'Verde', valor: '#d5f0d0' },
-		{ nombre: 'Celeste', valor: '#d3eafd' },
-		{ nombre: 'Lila', valor: '#e6dcfa' },
-		{ nombre: 'Rosa', valor: '#fbdce6' },
-		{ nombre: 'Gris', valor: '#e5e7eb' },
-		{ nombre: 'Azul oscuro', valor: '#3b556e' }
-	];
+		...delTema.map((c) => ({ nombre: c.nombre, valor: mezclar(c.valor, 0, 0.45) }))
+	]);
+	const fondos = $derived([
+		...ramas.map((color, i) => ({
+			nombre: `Color ${i + 1} del tema`,
+			valor: mezclar(color, 255, 0.55)
+		})),
+		{ nombre: 'Color del centro', valor: centro }
+	]);
+	// El valor es el borde completo; la muestra usa solo el color
+	const bordes = $derived(
+		delTema.map((c) => ({ nombre: c.nombre, valor: `2px solid ${c.valor}`, muestra: c.valor }))
+	);
 	const TAMANOS = [
 		{ nombre: 'Chico', valor: '13px' },
 		{ nombre: 'Normal', valor: '' },
@@ -71,15 +89,19 @@
 	}
 </script>
 
-{#snippet muestras(titulo: string, clave: 'color' | 'background', opciones: typeof COLORES)}
+{#snippet muestras(
+	titulo: string,
+	clave: 'color' | 'background' | 'border',
+	opciones: { nombre: string; valor: string; muestra?: string }[]
+)}
 	<fieldset>
 		<legend class="mb-1 font-semibold">{titulo}</legend>
 		<div class="flex flex-wrap items-center gap-1.5">
-			{#each opciones as opcion (opcion.valor)}
+			{#each opciones as opcion (opcion.nombre)}
 				<button
 					type="button"
-					class="h-6 w-6 rounded-full border border-slate-300 aria-pressed:ring-2 aria-pressed:ring-[#3b556e] aria-pressed:ring-offset-1"
-					style:background={opcion.valor}
+					class="h-6 w-6 rounded-full border border-slate-300 aria-pressed:ring-2 aria-pressed:ring-[#1f4f66] aria-pressed:ring-offset-1"
+					style:background={opcion.muestra ?? opcion.valor}
 					title={opcion.nombre}
 					aria-label="{titulo}: {opcion.nombre}"
 					aria-pressed={caja.style?.[clave] === opcion.valor}
@@ -123,8 +145,27 @@
 			<p class="text-slate-500">Esta caja no tiene notas, enlace ni etiquetas.</p>
 		{/if}
 	{:else}
-		{@render muestras('Color del texto', 'color', COLORES)}
-		{@render muestras('Fondo', 'background', FONDOS)}
+		{#if caja.branchColor}
+			<fieldset>
+				<legend class="mb-1 font-semibold">Color de la rama</legend>
+				<div class="flex flex-wrap items-center gap-1.5">
+					{#each delTema as opcion (opcion.nombre)}
+						<button
+							type="button"
+							class="h-6 w-6 rounded-full border border-slate-300 aria-pressed:ring-2 aria-pressed:ring-[#1f4f66] aria-pressed:ring-offset-1"
+							style:background={opcion.valor}
+							title={opcion.nombre}
+							aria-label="Color de la rama: {opcion.nombre}"
+							aria-pressed={caja.branchColor === opcion.valor}
+							onclick={() => alCambiar(caja.id, { branchColor: opcion.valor })}
+						></button>
+					{/each}
+				</div>
+			</fieldset>
+		{/if}
+		{@render muestras('Color del texto', 'color', colores)}
+		{@render muestras('Fondo', 'background', fondos)}
+		{@render muestras('Borde', 'border', bordes)}
 
 		<label class="flex items-center justify-between gap-2">
 			<span class="font-semibold">Tamaño</span>
@@ -145,7 +186,7 @@
 				{#each Object.entries(ICONOS) as [clave, { nombre, icono: Icono }] (clave)}
 					<button
 						type="button"
-						class="rounded-lg border border-slate-200 p-1.5 aria-pressed:border-[#3b556e] aria-pressed:bg-[#3b556e] aria-pressed:text-white"
+						class="rounded-lg border border-slate-200 p-1.5 aria-pressed:border-[#1f4f66] aria-pressed:bg-[#1f4f66] aria-pressed:text-white"
 						title={nombre}
 						aria-label={nombre}
 						aria-pressed={caja.icons?.includes(clave) ?? false}

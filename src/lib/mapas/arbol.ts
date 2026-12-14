@@ -30,7 +30,7 @@ export interface Nodo {
 	note?: string;
 }
 
-const ESTILOS = ['color', 'background', 'fontSize', 'fontWeight', 'textDecoration'];
+const ESTILOS = ['color', 'background', 'border', 'fontSize', 'fontWeight', 'textDecoration'];
 
 function estiloPermitido(estilo: Record<string, string> | null | undefined) {
 	const pares = Object.entries(estilo ?? {}).filter(
